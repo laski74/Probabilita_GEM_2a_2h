@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Probabilità Avanzata - Interactive Game per la LIM</title>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --primary-light: #e8f5e9;
+            --secondary: #0d47a1;
+            --secondary-light: #e3f2fd;
+            --accent: #e65100;
+            --dark: #212121;
+            --light: #f9f9f9;
+            --success: #2e7d32;
+            --error: #d32f2f;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+            color: var(--dark);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        header h1 { margin: 0; font-size: 2.5rem; }
+        header p { margin: 8px 0 0 0; font-size: 1.2rem; opacity: 0.9; }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            background-color: #ffffff;
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn {
+            background: #f5f5f5;
+            border: 2px solid #ccc;
+            padding: 12px 20px;
+            margin: 0 6px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 30px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+        }
+
+        .lesson-section { display: none; }
+        .lesson-section.active { display: block; animation: fadeIn 0.4s ease-in-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 { color: var(--secondary); border-bottom: 3px solid var(--secondary-light); padding-bottom: 10px; font-size: 1.8rem;}
+        h3 { color: var(--primary); margin-top: 20px;}
+
+        .theory-box {
+            background-color: var(--primary-light);
+            border-left: 6px solid var(--primary);
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .theory-box.blue-variant {
+            background-color: var(--secondary-light);
+            border-left-color: var(--secondary);
+        }
+
+        .game-container {
+            border: 3px dashed var(--secondary);
+            border-radius: 14px;
+            padding: 25px;
+            margin-top: 25px;
+            background-color: #fcfcfc;
+        }
+
+        .lim-btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+        .lim-btn:hover { background-color: #1565c0; transform: translateY(-2px); }
+        .lim-btn:active { transform: translateY(1px); box-shadow: none; }
+        .lim-btn.btn-accent { background-color: var(--accent); }
+        .lim-btn.btn-accent:hover { background-color: #d84315; }
+
+        /* Sorting Game Elements */
+        .sorting-game { display: flex; flex-direction: column; align-items: center; }
+        .card-to-sort {
+            background: #fff;
+            border: 3px solid var(--dark);
+            padding: 25px;
+            border-radius: 12px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+            max-width: 700px;
+        }
+        .drop-zones { display: flex; justify-content: space-around; width: 100%; }
+        .zone {
+            width: 30%;
+            padding: 25px 15px;
+            text-align: center;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.25rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            transition: transform 0.2s;
+        }
+        .zone:hover { transform: scale(1.04); }
+        .zone-certo { background-color: #2e7d32; }
+        .zone-aleatorio { background-color: #ff8f00; }
+        .zone-impossibile { background-color: #c62828; }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            min-height: 40px;
+            text-align: center;
+            display: none;
+        }
+
+        /* Monty Hall Layout */
+        .doors-container { display: flex; justify-content: center; gap: 35px; margin: 25px 0; }
+        .door {
+            width: 130px;
+            height: 220px;
+            background-color: #8d6e63;
+            border: 5px solid #5d4037;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+        .door.selected { border-color: #ffd54f; background-color: #bcaaa4; transform: scale(1.05); }
+        .door.opened { background-color: #cfd8dc; color: #37474f; border-color: #78909c; }
+
+        .stats-panel {
+            background: #e0e0e0;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-around;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .quiz-option {
+            background: white;
+            border: 2px solid var(--secondary);
+            padding: 18px;
+            margin: 12px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.15rem;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .quiz-option:hover { background-color: #e3f2fd; transform: translateX(5px); }
+
+        /* Homework Grid Layout */
+        .hw-card {
+            background: #ffffff;
+            border: 2px solid #cfd8dc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+        }
+        .hw-card h5 { margin: 0 0 10px 0; font-size: 1.2rem; color: var(--secondary); }
+        .hw-input { font-size: 1.2rem; padding: 10px; width: 140px; border: 2px solid #90a4ae; border-radius: 6px; text-align: center; }
+        .hw-feedback { margin-left: 20px; font-weight: bold; font-size: 1.1rem; }
+
+        .source-tag { font-size: 0.85rem; color: #616161; text-align: right; margin-top: 10px; font-style: italic; }
+        
+        .breakdown-box {
+            background: #fff;
+            border: 2px dashed #ffb300;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Probabilità ed Eventi: La Sfida della LIM</h1>
+        <p>Percorso didattico interattivo e Game-Based per la Classe Seconda Superiore</p>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab(0)">1. Fondamenti ed Eventi (20')</button>
+        <button class="tab-btn" onclick="switchTab(1)">2. Somma Logica Pro (35')</button>
+        <button class="tab-btn" onclick="switchTab(2)">3. Prodotto Logico Pro (35')</button>
+        <button class="tab-btn" onclick="switchTab(3)">4. Laboratorio Monty Hall (30')</button>
+        <button class="tab-btn" onclick="switchTab(4)">5. Missione a Casa - 10 Esercizi (1h)</button>
+    </div>
+
+    <div class="container">
+
+        <div id="section-0" class="lesson-section active">
+            <h2>Fase 1: Spazio Campionario ed Eventi Fondamentali</h2>
+            <div class="theory-box">
+                <p><strong>Definizioni Fondamentali (Dall'approccio classico):</strong></p>
+                <ul>
+                    <li><strong>Spazio Campionario (\(\Omega\)):</strong> L'insieme di tutti i possibili esiti di un esperimento aleatorio. Nel lancio di un dado, \(\Omega = \{1, 2, 3, 4, 5, 6\}\).</li>
+                    <li><strong>Definizione Classica:</strong> Se tutti i casi possibili sono ugualmente probabili, la probabilità di un evento \(E\) è:
+                        $$p(E) = \frac{\text{numero di casi favorevoli } (f)}{\text{numero di casi possibili } (u)}$$
+                    </li>
+                </ul>
+                <div class="source-tag">Mappato su: Matematica Verde 2 (Cap. β1) e I Colori della Matematica (Unità 9)</div>
+            </div>
+
+            <div class="game-container sorting-game">
+                <h3>Sfida alla LIM: Il Classificatore di Eventi al Volo</h3>
+                <p>Classificate l'evento visualizzato cliccando sul riquadro corretto della LIM.</p>
+                <div class="card-to-sort" id="event-card">Caricamento evento...</div>
+                <div class="drop-zones">
+                    <div class="zone zone-certo" onclick="checkSort('certo')">CERTO [p=1]</div>
+                    <div class="zone zone-aleatorio" onclick="checkSort('aleatorio')">ALEATORIO [0 &lt; p &lt; 1]</div>
+                    <div class="zone zone-impossibile" onclick="checkSort('impossibile')">IMPOSSIBILE [p=0]</div>
+                </div>
+                <div class="feedback" id="sort-feedback"></div>
+            </div>
+        </div>
+
+        <div id="section-1" class="lesson-section">
+            <h2>Fase 2: La Somma Logica ed Eventi (In)compatibili</h2>
+            <div class="theory-box blue-variant">
+                <h3>Approfondimento Teorico Concettuale</h3>
+                <p>Calcolare la probabilità dell'evento unione \(A \cup B\) significa determinare la probabilità che si verifichi l'evento \(A\) **OPPURE** l'evento \(B\) (o entrambi).</p>
+                <p>Il punto critico risiede nell'intersezione degli insiemi degli esiti:</p>
+                <ul>
+                    <li><strong>Eventi Incompatibili:</strong> I due eventi non possono verificarsi insieme. Gli insiemi sono disgiunti: \(A \cap B = \emptyset\). In questo caso le probabilità si sommano direttamente:
+                        $$p(A \cup B) = p(A) + p(B)$$
+                    </li>
+                    <li><strong>Eventi Compatibili:</strong> I due eventi hanno esiti in comune: \(A \cap B \neq \emptyset\). Se sommassimo semplicemente \(p(A) + p(B)\), gli elementi dell'intersezione verrebbero conteggiati **due volte** (una volta dentro \(A\) e una dentro \(B\)). Pertanto, è necessario sottrarre l'intersezione:
+                        $$p(A \cup B) = p(A) + p(B) - p(A \cap B)$$
+                    </li>
+                </ul>
+                <div class="source-tag">Mappato su: I Colori della Matematica (Pag. 475)</div>
+            </div>
+
+            <div class="game-container">
+                <h3>Esercizio Guidato LIM: Il Paradosso dei Dischetti</h3>
+                <p>Un'urna contiene 12 dischetti numerati da 1 a 12. Estraiamo un dischetto. Consideriamo:</p>
+                <ul>
+                    <li><strong>Evento A (Numero Pari):</strong> \(A = \{2, 4, 6, 8, 10, 12\}\) \(\rightarrow p(A) = \frac{6}{12}\)</li>
+                    <li><strong>Evento B (Maggiore di 7):</strong> \(B = \{8, 9, 10, 11, 12\}\) \(\rightarrow p(B) = \frac{5}{12}\)</li>
+                </ul>
+                <p><strong>Risoluzione interattiva alla lavagna:</strong> Qual è la corretta probabilità \(p(A \cup B)\)? Scegli l'opzione corretta.</p>
+                
+                <div class="quiz-option" onclick="checkUnion(false, 1)">
+                    🚫 <strong>Opzione 1:</strong> Sono incompatibili. Sommo direttamente: \(\frac{6}{12} + \frac{5}{12} = \frac{11}{12}\)
+                </div>
+                <div class="quiz-option" onclick="checkUnion(true, 2)">
+                    🎯 <strong>Opzione 2:</strong> Sono compatibili! Gli elementi comuni sono \(\{8, 10, 12\}\). Sottraendo l'intersezione: \(\frac{6}{12} + \frac{5}{12} - \frac{3}{12} = \frac{8}{12} = \frac{2}{3}\)
+                </div>
+                
+                <div class="feedback" id="union-feedback"></div>
+            </div>
+        </div>
+
+        <div id="section-2" class="lesson-section">
+            <h2>Fase 3: Il Prodotto Logico ed Estrazioni Successive</h2>
+            <div class="theory-box">
+                <h3>Approfondimento Teorico Concettuale</h3>
+                <p>Il prodotto tra probabilità si applica quando cerchiamo la probabilità dell'intersezione \(A \cap B\), ossia che si verifichi l'evento \(A\) **E SUCCESSIVAMENTE** l'evento \(B\).</p>
+                <p>La distinzione fondamentale dipende dalla struttura dell'esperimento:</p>
+                <ul>
+                    <li><strong>Eventi Indipendenti (CON REIMMISSIONE / Con rimpiazzo):</strong> Il primo evento viene completato e lo stato iniziale viene ripristinato. Lo spazio campionario non cambia. La probabilità del secondo evento resta invariata:
+                        $$p(A \cap B) = p(A) \cdot p(B)$$
+                    </li>
+                    <li><strong>Eventi Dipendenti (SENZA REIMMISSIONE / Senza rimpiazzo):</strong> Il primo oggetto estratto NON viene reinserito. Lo spazio campionario si riduce e la composizione cambia. Questo introduce la **Probabilità Condizionata** \(p(B|A)\), ovvero la probabilità di \(B\) sapendo che si è già verificato \(A\):
+                        $$p(A \cap B) = p(A) \cdot p(B|A)$$
+                    </li>
+                </ul>
+                <div class="source-tag">Mappato su: Matematica Verde 2 (Teoremi della probabilità composta)</div>
+            </div>
+
+            <div class="game-container">
+                <h3>Analisi del Gioco: L'Urna delle Biglie Modificata</h3>
+                <p>Un'urna contiene: <span style="color:red; font-weight:bold;">5 Biglie Rosse</span>, <span style="color:gray; font-weight:bold;">6 Biglie Bianche</span> e <span style="color:orange; font-weight:bold;">4 Biglie Gialle</span>. Il totale delle biglie è \(5 + 6 + 4 = 15\).</p>
+                <p>Vogliamo estrarre **due biglie gialle di fila**. Vediamo il calcolo analitico nei due scenari possibili:</p>
+                
+                <div style="display:flex; justify-content:space-between; gap:20px;">
+                    <div style="flex:1; background:white; padding:15px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+                        <h4>Scenario A: CON REIMMISSIONE</h4>
+                        <button class="lim-btn" onclick="triggerProdottoFeedback(1)">Mostra Calcolo Esplicito</button>
+                    </div>
+                    <div style="flex:1; background:white; padding:15px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+                        <h4>Scenario B: SENZA REIMMISSIONE</h4>
+                        <button class="lim-btn btn-accent" onclick="triggerProdottoFeedback(2)">Mostra Calcolo Esplicito</button>
+                    </div>
+                </div>
+                
+                <div id="prodotto-feedback-box" class="breakdown-box" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div id="section-3" class="lesson-section">
+            <h2>Fase 4: Il Laboratorio Matematico di Monty Hall</h2>
+            <div class="theory-box blue-variant">
+                <h3>Perché l'intuito fallisce? La spiegazione algebrica</h3>
+                <p>Allo stato iniziale, la probabilità di scegliere la porta con l'auto è \(\frac{1}{3}\), mentre la probabilità che l'auto si trovi dietro una delle altre due porte rimanenti è complessivamente \(\frac{2}{3}\).</p>
+                <p>Quando il conduttore apre una porta mostrando una capra, non sta modificando la probabilità della tua scelta iniziale (che rimane ancorata a \(\frac{1}{3}\)). Tuttavia, l'azione del conduttore concentra l'intera quota di probabilità pari a \(\frac{2}{3}\) sulla **restante porta chiusa**!</p>
+                <p><strong>In sintesi:</strong> Cambiando porta, vinci sempre tutte le volte in cui inizialmente avevi scelto una capra (ossia nei \(\frac{2}{3}\) dei casi!).</p>
+                <div class="source-tag">Mappato su: Introduzione a Matematica Verde 2 (Pag. β19)</div>
+            </div>
+
+            <div class="game-container" style="text-align:center;">
+                <h3>Simulatore Interattivo LIM</h3>
+                <p id="monty-instruction">Fai scegliere a uno studente una porta cliccandoci sopra.</p>
+                
+                <div class="doors-container">
+                    <div class="door" id="door0" onclick="clickDoor(0)">1</div>
+                    <div class="door" id="door1" onclick="clickDoor(1)">2</div>
+                    <div class="door" id="door2" onclick="clickDoor(2)">3</div>
+                </div>
+
+                <div id="monty-actions" style="display:none; margin: 20px 0;">
+                    <button class="lim-btn btn-accent" onclick="montyFinalDecision(true)">CAMBIA PORTA (Strategia Matematica)</button>
+                    <button class="lim-btn" onclick="montyFinalDecision(false)">TIENI LA PORTA (Strategia Istintiva)</button>
+                </div>
+
+                <div class="stats-panel">
+                    <div>Partite totali alla LIM: <span id="m-total" style="color:var(--secondary)">0</span></div>
+                    <div>Vincite Cambiando (\(\approx 66\%\)): <span id="m-win-switch" style="color:var(--success)">0</span></div>
+                    <div>Vincite Rimanendo (\(\approx 33\%\)): <span id="m-win-stay" style="color:var(--error)">0</span></div>
+                </div>
+                <br>
+                <button class="lim-btn" style="background-color:#455a64;" onclick="simulateMassive()">Esegui 1000 iterazioni rapide per verificare la Legge dei Grandi Numeri</button>
+                <div id="monty-feedback" class="feedback"></div>
+            </div>
+        </div>
+
+        <div id="section-4" class="lesson-section">
+            <h2>Fase 5: Missione Autonoma - 10 Esercizi di Consolidamento</h2>
+            <div class="theory-box">
+                <p>Risolvi gli esercizi inserendo il risultato sotto forma di <strong>frazione ridotta ai minimi termini (es. 1/4)</strong> o come numero decimale usando il punto per i decimali (es. 0.25).</p>
+            </div>
+
+            <div id="homework-area">
+                <div class="hw-card">
+                    <h5>1. Lancio di un dado regolare (Somma Logica Compatibile)</h5>
+                    <p>Calcola la probabilità che lanciando un dado a 6 facce esca un numero dispari O un multiplo di 3.</p>
+                    <input type="text" class="hw-input" id="hw-1" placeholder="Frazione">
+                    <button class="lim-btn" style="padding:8px 16px; font-size:1rem;" onclick="validateHw(1, '2/3')">Verifica</button>
+                    <span class="hw-feedback" id="hw-fb-1"></span>
+                </div>
+                <div class="hw-card">
+                    <h5>2. Estrazione da mazzo Napoletano (Somma Logica Compatibile)</h5>
+                    <p>Da un mazzo di 40 carte napoletane se ne estrae una sola. Qual è la probabilità che sia una figura O una carta di bastoni?</p>
+                    <input type="text" class="hw-input" id="hw-2" placeholder="Frazione">
+                    <button class="lim-btn" style="padding:8px 16px; font-size:1rem;" onclick="validateHw(2, '19/40')">Verifica</button>
+                    <span class="hw-feedback" id="hw-fb-2"></span>
+                </div>
+                <div class="hw-card">
+                    <h5>3. Somma di due dadi (Spazio Campionario)</h5>
+                    <p>Lanciando contemporaneamente due dadi classici a 6 facce, qual è la probabilità che la somma dei punteggi ottenuti sia esattamente pari a 7?</p>
+                    <input type="text" class="hw-input" id="hw-3" placeholder="Frazione">
+                    <button class="lim-btn" style="padding:8px 16px; font-size:1rem;" onclick="validateHw(3, '1/6')">Verifica</button>
+                    <span class="hw-feedback" id="hw-fb-3"></span>
+                </div>
+                <div class="hw-card">
+                    <h5>4. Biglie indipendenti (Prodotto Logico)</h5>
+                    <p>In un sacchetto ci sono 7 biglie verdi e 3 blu. Si estraggono due biglie **con reimmissione**. Qual è la probabilità che siano entrambe verdi?</p>
+                    <input type="text" class="hw-input" id="hw-4" placeholder="Frazione">
+                    <button class="lim-btn" style="padding:8px 16px; font-size:1rem;" onclick="validateHw(4, '49/100')">Verifica</button>
+                    <span class="hw-feedback" id="hw-fb-4"></span>
+                </div>
+                <div class="hw-card">
+                    <h5>5. Biglie dipendenti (Probabilità Condizionata)</h5>
+                    <p>Utilizzando lo stesso sacchetto precedente (7 verdi, 3 blu), si estraggono due biglie stavolta **senza reimmissione**. Qual è la probabilità che siano entrambe verdi?</p>
+                    <input type="text" class="hw-input" id="hw-5" placeholder="Frazione">
+                    <button class="lim-btn" style="padding:8px 16px; font-size:1rem;" onclick="validateHw(5, '7/15')">Verifica</button>
+                    <span class="hw-feedback" id="hw-fb-5"></span>
+                </div>
+                <div class="hw-card">
+                    <h5>6. Evento Complementare</h5>
+                    <p>Se la probabilità che un computer manifesti un bug durante un aggiornamento è pari a \(\frac{3}{7}\), qual è la probabilità che l'aggiornamento si completi senza bug?</p>
+                    <input type="text" class="hw-input" id="hw-6" placeholder="Frazione">
+                    <button class="lim-btn" style="padding:8px 16px; font-size:1rem;" onclick="validateHw(6, '4/7')">Verifica</button>
+                    <span class="hw-feedback" id="hw-fb-6"></span>
+                </div>
+                <div class="hw-card">
+                    <h5>7. Analisi della parola (Probabilità Classica)</h5>
+                    <p>Prendiamo le lettere della parola **MATEMATICA** ed estraiamone una a caso. Qual è la probabilità che sia una vocale?</p>
+                    <input type="text" class="hw-input" id="hw-7" placeholder="Frazione">
+                    <button class="lim-btn" style="padding:8px 16px; font-size:1rem;" onclick="validateHw(7, '1/2')">Verifica</button>
+                    <span class="hw-feedback" id="hw-fb-7"></span>
+                </div>
+                <div class="hw-card">
+                    <h5>8. Scommessa Equa (Approccio Soggettivo Coerente)</h5>
+                    <p>In base al principio di coerenza di de Finetti, se valuto la probabilità di vittoria di un cavallo al 25% (\(0.25\)), quale cifra decimale (in €) devo pagare come prezzo equo per ricevere 10€ in caso di vincita?</p>
+                    <input type="text" class="hw-input" id="hw-8" placeholder="Decimale">
+                    <button class="lim-btn" style="padding:8px 16px; font-size:1rem;" onclick="validateHw(8, '2.5')">Verifica</button>
+                    <span class="hw-feedback" id="hw-fb-8"></span>
+                </div>
+                <div class="hw-card">
+                    <h5>9. Intersezione di eventi astratti</h5>
+                    <p>Siano \(A\) e \(B\) due eventi indipendenti tali che \(p(A) = 0.4\) e \(p(B) = 0.5\). Quanto vale il loro prodotto logico \(p(A \cap B)\)?</p>
+                    <input type="text" class="hw-input" id="hw-9" placeholder="Decimale">
+                    <button class="lim-btn" style="padding:8px 16px; font-size:1rem;" onclick="validateHw(9, '0.2')">Verifica</button>
+                    <span class="hw-feedback" id="hw-fb-9"></span>
+                </div>
+                <div class="hw-card">
+                    <h5>10. Lancio multiplo di monete (Calcolo Combinatorio di Base)</h5>
+                    <p>Lanciando tre monete eque contemporaneamente, qual è la probabilità di ottenere esattamente due Teste e una Croce (indipendentemente dall'ordine)?</p>
+                    <input type="text" class="hw-input" id="hw-10" placeholder="Frazione">
+                    <button class="lim-btn" style="padding:8px 16px; font-size:1rem;" onclick="validateHw(10, '3/8')">Verifica</button>
+                    <span class="hw-feedback" id="hw-fb-10"></span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function switchTab(index) {
+            document.querySelectorAll('.lesson-section').forEach((s, idx) => s.classList.toggle('active', idx === index));
+            document.querySelectorAll('.tab-btn').forEach((t, idx) => t.classList.toggle('active', idx === index));
+            if (window.MathJax) MathJax.typeset();
+        }
+
+        // FASE 1 - SCRIPT
+        const eventsList = [
+            { text: "Lanciando un normale dado a 6 facce, esce un numero compreso tra 1 e 6.", cat: "certo" },
+            { text: "Estrarre una pallina bianca da un'urna contenente solo biglie verdi.", cat: "impossibile" },
+            { text: "Ottenere un punteggio totale pari a 13 lanciando due dadi tradizionali.", cat: "impossibile" },
+            { text: "Che domani si verifichi un leggero acquazzone nella vostra città.", cat: "aleatorio" },
+            { text: "Estrarre l'Asso di Bastoni da un mazzo di carte napoletane ben mescolato.", cat: "aleatorio" }
+        ];
+        let currentEventIdx = 0;
+        function loadEventCard() {
+            if(currentEventIdx >= eventsList.length) currentEventIdx = 0;
+            document.getElementById('event-card').innerText = eventsList[currentEventIdx].text;
+            const fb = document.getElementById('sort-feedback');
+            fb.style.display = "none";
+        }
+        function checkSort(userCat) {
+            const correctCat = eventsList[currentEventIdx].cat;
+            const fb = document.getElementById('sort-feedback');
+            fb.style.display = "block";
+            if(userCat === correctCat) {
+                fb.innerText = "🎉 Ottimo! Identificazione dello spazio campionario corretta.";
+                fb.style.backgroundColor = "#c8e6c9"; fb.style.color = "var(--success)";
+                currentEventIdx++;
+                setTimeout(loadEventCard, 1600);
+            } else {
+                fb.innerText = "❌ Risposta non corretta. Analizzate se l'evento ha probabilità nulla (0), totale (1) o parziale!";
+                fb.style.backgroundColor = "#ffcdd2"; fb.style.color = "var(--error)";
+            }
+        }
+        loadEventCard();
+
+        // FASE 2 - SCRIPT
+        function checkUnion(isCorrect, choice) {
+            const fb = document.getElementById('union-feedback');
+            fb.style.display = "block";
+            if(isCorrect) {
+                fb.innerHTML = "🎯 ECCELLENTE! Gli eventi sono COMPATIBILI. I numeri 8, 10 e 12 fanno parte contemporaneamente di entrambi gli insiemi. Se non avessimo sottratto la loro probabilità \\(\\frac{3}{12}\\), li avremmo contati due volte di seguito falsando il modello matematico!";
+                fb.style.backgroundColor = "#c8e6c9"; fb.style.color = "var(--success)";
+            } else {
+                fb.innerHTML = "❌ ERRORE DI VALUTAZIONE. Gli insiemi non sono disgiunti. Verificate l'intersezione: i numeri 8, 10 e 12 appartengono sia alla categoria 'Pari' sia alla categoria 'Maggiore di 7'.";
+                fb.style.backgroundColor = "#ffcdd2"; fb.style.color = "var(--error)";
+            }
+            if (window.MathJax) MathJax.typeset();
+        }
+
+        // FASE 3 - SCRIPT (SPIEGATO DETTAGLIATAMENTE)
+        function triggerProdottoFeedback(scenario) {
+            const box = document.getElementById('prodotto-feedback-box');
+            box.style.display = "block";
+            if(scenario === 1) {
+                box.innerHTML = `
+                    <strong>Caso Indipendente (Con Reimmissione):</strong><br>
+                    • Probabilità prima biglia gialla: \\(p(G_1) = \\frac{4}{15}\\)<br>
+                    • La biglia viene rimessa dentro. L'urna torna ad avere 15 biglie totali e 4 gialle.<br>
+                    • Probabilità seconda biglia gialla: \\(p(G_2) = \\frac{4}{15}\\)<br>
+                    • **Calcolo Composto:** $$p(G_1 \\cap G_2) = \\frac{4}{15} \\times \\frac{4}{15} = \\frac{16}{225} \\approx 0.0711 \\text{ (ovvero il 7.11%虹)}$$
+                `;
+            } else {
+                box.innerHTML = `
+                    <strong>Caso Dipendente (Senza Reimmissione):</strong><br>
+                    • Probabilità prima biglia gialla: \\(p(G_1) = \\frac{4}{15}\\)<br>
+                    • La biglia estratta viene trattenuta fuori. Ora dentro l'urna restano **14 biglie totali** di cui solo **3 gialle**!<br>
+                    • Probabilità della seconda biglia condizionata alla prima: \\(p(G_2 | G_1) = \\frac{3}{14}\\)<br>
+                    • **Calcolo Composto:** $$p(G_1 \\cap G_2) = \\frac{4}{15} \\times \\frac{3}{14} = \\frac{12}{210}$$
+                    • Semplificando la frazione dividendo per 6 numeratore e denominatore si ottiene il risultato finale pulito:
+                    $$\\frac{12 \\div 6}{210 \\div 6} = \\frac{2}{35} \\approx 0.0571 \\text{ (ovvero il 5.71%虹)}$$
+                `;
+            }
+            if (window.MathJax) MathJax.typeset();
+        }
+
+        // FASE 4 - SCRIPT
+        let prizeDoor, selectedDoor, hostOpenedDoor;
+        let gameState = 0;
+        let totalGames = 0, winSwitch = 0, winStay = 0;
+
+        function initMonty() {
+            prizeDoor = Math.floor(Math.random() * 3);
+            gameState = 0;
+            document.getElementById('monty-instruction').innerText = "Fai scegliere a uno studente una porta cliccandoci sopra.";
+            document.getElementById('monty-actions').style.display = "none";
+            for(let i=0; i<3; i++) {
+                let d = document.getElementById(`door${i}`);
+                d.className = "door"; d.innerText = i + 1;
+            }
+        }
+        function clickDoor(idx) {
+            if(gameState !== 0) return;
+            selectedDoor = idx;
+            document.getElementById(`door${idx}`).classList.add('selected');
+            let possibleDoors = [];
+            for(let i=0; i<3; i++) {
+                if(i !== selectedDoor && i !== prizeDoor) possibleDoors.push(i);
+            }
+            hostOpenedDoor = possibleDoors[Math.floor(Math.random() * possibleDoors.length)];
+            document.getElementById(`door${hostOpenedDoor}`).classList.add('opened');
+            document.getElementById(`door${hostOpenedDoor}`).innerText = "🐐";
+            document.getElementById('monty-instruction').innerText = `Il conduttore mostra una capra alla porta ${hostOpenedDoor+1}. Chiedi alla classe: manteniamo la scelta o cambiamo porta?`;
+            document.getElementById('monty-actions').style.display = "block";
+            gameState = 1;
+        }
+        function montyFinalDecision(didSwitch) {
+            if(gameState !== 1) return;
+            let finalDoor = selectedDoor;
+            if(didSwitch) {
+                for(let i=0; i<3; i++) {
+                    if(i !== selectedDoor && i !== hostOpenedDoor) finalDoor = i;
+                }
+            }
+            totalGames++;
+            let won = (finalDoor === prizeDoor);
+            if(won) {
+                if(didSwitch) winSwitch++; else winStay++;
+                document.getElementById('monty-feedback').innerText = "🚗 VITTORIA! È stata trovata l'automobile!";
+                document.getElementById('monty-feedback').style.backgroundColor = "#c8e6c9";
+                document.getElementById('monty-feedback').style.color = "var(--success)";
+            } else {
+                document.getElementById('monty-feedback').innerText = "🐐 CAPRA! Vi siete scontrati con la sconfitta empirica.";
+                document.getElementById('monty-feedback').style.backgroundColor = "#ffcdd2";
+                document.getElementById('monty-feedback').style.color = "var(--error)";
+            }
+            document.getElementById('monty-feedback').style.display = "block";
+            for(let i=0; i<3; i++) {
+                if(i === prizeDoor) document.getElementById(`door${i}`).innerText = "🚗";
+                else if(i !== hostOpenedDoor) document.getElementById(`door${i}`).innerText = "🐐";
+            }
+            document.getElementById('m-total').innerText = totalGames;
+            document.getElementById('m-win-switch').innerText = winSwitch;
+            document.getElementById('m-win-stay').innerText = winStay;
+            gameState = 2;
+            setTimeout(initMonty, 3500);
+        }
+        function simulateMassive() {
+            for(let i=0; i<1000; i++) {
+                let pDoor = Math.floor(Math.random() * 3);
+                let sDoor = Math.floor(Math.random() * 3);
+                if (sDoor !== pDoor) winSwitch++; else winStay++;
+                totalGames++;
+            }
+            document.getElementById('m-total').innerText = totalGames;
+            document.getElementById('m-win-switch').innerText = winSwitch;
+            document.getElementById('m-win-stay').innerText = winStay;
+            document.getElementById('monty-feedback').innerText = "📊 1000 simulazioni completate. Guarda i dati stabili: la strategia del Cambio vince circa il doppio delle volte!";
+            document.getElementById('monty-feedback').style.backgroundColor = "#e3f2fd";
+            document.getElementById('monty-feedback').style.color = "var(--secondary)";
+            document.getElementById('monty-feedback').style.display = "block";
+        }
+        initMonty();
+
+        // FASE 5 - VERIFICA COMPITI A CASA
+        function validateHw(id, targetVal) {
+            const inputVal = document.getElementById(`hw-${id}`).value.trim().replace(',', '.');
+            const fb = document.getElementById(`hw-fb-${id}`);
+            if(inputVal === targetVal) {
+                fb.innerText = "✓ Esatto! Risposta formalmente corretta."; fb.style.color = "var(--success)";
+            } else {
+                fb.innerText = "× Errato. Ricontrolla i passaggi o semplifica la frazione."; fb.style.color = "var(--error)";
+            }
+        }
+    </script>
+</body>
+</html>
